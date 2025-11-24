@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { AIAgent, AgentConfig } from '../../core/ai-agent';
 import { ConfigManager } from '../../core/config';
+import { ContextStrategy } from '../../context/context-builder';
 
 export const analyzeCommand = new Command('analyze')
   .description('Analyze code for issues, complexity, and quality metrics')
@@ -49,7 +50,9 @@ export const analyzeCommand = new Command('analyze')
       const agent = new AIAgent(agentConfig, {
         cwd: process.cwd(),
         enableFileTools: true,
-        enableSearchTools: true
+        enableSearchTools: true,
+        enableContextTools: true,
+        contextStrategy: ContextStrategy.STANDARD
       });
 
       // Test connection
@@ -60,19 +63,27 @@ export const analyzeCommand = new Command('analyze')
         return;
       }
 
-      // Build analysis context
+      // Build analysis context with project insights
       const analysisContext = {
         targetFile: options.file,
         targetDirectory: options.directory,
         recursive: options.recursive,
         includeMetrics: options.metrics,
         severityLevel: options.severity,
-        outputPath: options.output
+        outputPath: options.output,
+        useProjectContext: true,
+        projectStrategy: ContextStrategy.STANDARD
       };
 
+      // Enhanced analysis prompt
+      let enhancedPrompt = prompt;
+      if (options.directory || options.file) {
+        enhancedPrompt = `First use analyze_project to understand the codebase structure, then: ${prompt}`;
+      }
+
       // Execute analysis
-      console.log(chalk.gray('🔬 AI is analyzing your code...'));
-      const result = await agent.analyzeCode(prompt, analysisContext);
+      console.log(chalk.gray('🔬 AI is analyzing your code with project context...'));
+      const result = await agent.executePrompt(enhancedPrompt, analysisContext);
 
       console.log(chalk.green('\n✅ Analysis complete!'));
       console.log(chalk.white(result));

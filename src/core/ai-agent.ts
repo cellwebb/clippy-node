@@ -6,8 +6,13 @@ import { OpenAIClient } from './ai/api-client';
 import { ToolRegistry } from './tools/tool-registry';
 import { fileTools } from '../tools/file-operations';
 import { searchTools } from '../tools/search-tools';
-import { Tool, ToolExecutionLog, Result, UUID } from '../types';
+import { contextTools } from '../tools/context-tools';
+import { Tool, ToolExecutionLog, Result, UUID, ContextOptions, ContextStrategy } from '../types';
 import { AIRequest, AIResponse, AIMessage } from './ai/types';
+import { ProjectContextBuilder } from '../context/context-builder';
+
+// Re-export ContextStrategy for CLI use
+export { ContextStrategy } from '../types';
 
 export interface AgentConfig {
   apiKey: string;
@@ -22,7 +27,9 @@ export interface AgentOptions {
   cwd?: string;
   enableFileTools?: boolean;
   enableSearchTools?: boolean;
+  enableContextTools?: boolean;
   customTools?: Tool[];
+  contextStrategy?: ContextStrategy;
 }
 
 export class AIAgent {
@@ -44,6 +51,8 @@ export class AIAgent {
       cwd: process.cwd(),
       enableFileTools: true,
       enableSearchTools: true,
+      enableContextTools: true,
+      contextStrategy: ContextStrategy.STANDARD,
       ...options
     };
 
@@ -292,13 +301,15 @@ export class AIAgent {
       role: 'system',
       content: `You are an AI coding assistant with access to the following tools:\n\n${toolDescriptions}\n\n` +
         `Guidelines:\n` +
-        `- Use tools when you need to read, write, or search for files\n` +
-        `- Always read existing files before writing new ones\n` +
-        `- Explain your actions clearly\n` +
-        `- Provide complete, working code\n` +
-        `- Use relative paths when possible\n` +
-        `- Ask for clarification if the request is ambiguous\n` +
-        `- Current working directory: ${this.options.cwd}`
+        `- **Context First**: Use analyze_project to understand project structure before making changes\n` +
+        `- **Smart Code Gen**: Use insights from project analysis to generate contextually relevant code\n` +
+        `- **Safety First**: Always read existing files before writing new ones\n` +
+        `- **Explain Clearly**: Detail your reasoning and show what changes you're making\n` +
+        `- **Complete Solutions**: Provide fully functional code with proper imports and structure\n` +
+        `- **Best Practices**: Use get_recommendations for project improvement suggestions\n` +
+        `- **Path Handling**: Use relative paths when possible\n` +
+        `- **Clarify when needed**: Ask if the request is ambiguous\n` +
+        `- **Current Directory**: ${this.options.cwd}`
     };
   }
 
@@ -364,6 +375,31 @@ export class AIAgent {
           },
           required: ['pattern']
         }
+      },
+      {
+        name: 'analyze_project',
+        description: 'Analyze project structure, detect languages, dependencies, and provide comprehensive context',
+        parameters: {
+          type: 'object' as const,
+          properties: {
+            path: { type: 'string', description: 'Project directory path to analyze (default: current directory)' },
+            strategy: { type: 'string', description: 'Analysis strategy: quick, standard, or deep', enum: ['quick', 'standard', 'deep'] },
+            max_files: { type: 'number', description: 'Maximum number of files to analyze' }
+          },
+          required: []
+        }
+      },
+      {
+        name: 'get_recommendations',
+        description: 'Get AI-powered recommendations for project improvements, best practices, and optimizations',
+        parameters: {
+          type: 'object' as const,
+          properties: {
+            context: { type: 'object', description: 'Project context data (from analyze_project tool)' },
+            focus: { type: 'string', description: 'Focus area: security, performance, maintainability, or all', enum: ['security', 'performance', 'maintainability', 'all'] }
+          },
+          required: ['context']
+        }
       }
     ];
   }
@@ -386,6 +422,13 @@ export class AIAgent {
         await this.toolRegistry.register(tool);
       }
       console.log(`✅ Registered ${searchTools.length} search tools`);
+    }
+
+    if (this.options.enableContextTools) {
+      for (const tool of contextTools) {
+        await this.toolRegistry.register(tool);
+      }
+      console.log(`✅ Registered ${contextTools.length} context tools`);
     }
 
     if (this.options.customTools) {

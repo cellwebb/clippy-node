@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import { generateCommand } from './commands/generate';
 import { refactorCommand } from './commands/refactor';
 import { analyzeCommand } from './commands/analyze';
+import { analyzeProjectCommand } from './commands/analyze-project';
 import { docsCommand } from './commands/docs';
 import { configCommand } from './commands/config';
 
@@ -16,6 +17,7 @@ program
 
 // Register commands
 program.addCommand(configCommand);
+program.addCommand(analyzeProjectCommand);
 program.addCommand(generateCommand);
 program.addCommand(refactorCommand);
 program.addCommand(analyzeCommand);

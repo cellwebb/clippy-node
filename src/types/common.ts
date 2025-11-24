@@ -25,12 +25,17 @@ export type Timestamp = string;
 /**
  * Basic status indicators for operations and entities
  */
-export type Status = 'pending' | 'in_progress' | 'completed' | 'failed' | 'cancelled';
+export type Status =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "failed"
+  | "cancelled";
 
 /**
  * Log levels for debugging and monitoring
  */
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
+export type LogLevel = "debug" | "info" | "warn" | "error" | "fatal";
 
 /**
  * Generic key-value pair storage
@@ -66,13 +71,13 @@ export type FilePath = string;
  * };
  * ```
  */
-export type JsonValue = 
-  | string 
-  | number 
-  | boolean 
-  | null 
-  | undefined 
-  | JsonValue[] 
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | JsonValue[]
   | { [key: string]: JsonValue };
 
 /**
@@ -83,12 +88,12 @@ export type JsonObject = Record<string, JsonValue>;
 /**
  * Error levels for classification
  */
-export type ErrorLevel = 'low' | 'medium' | 'high' | 'critical';
+export type ErrorLevel = "low" | "medium" | "high" | "critical";
 
 /**
  * Priority levels for tasks and operations
  */
-export type Priority = 'low' | 'normal' | 'high' | 'urgent';
+export type Priority = "low" | "normal" | "high" | "urgent";
 
 /**
  * Generic result wrapper for operations that may fail
@@ -97,7 +102,7 @@ export type Priority = 'low' | 'normal' | 'high' | 'urgent';
  * @example
  * ```typescript
  * const result: Result<string, Error> = await tryOperation();
- * 
+ *
  * if (result.success) {
  *   console.log(result.data); // string
  * } else {
@@ -162,7 +167,7 @@ export interface PaginationParams {
   /** Field to sort by */
   sortBy?: string;
   /** Sort order */
-  sortOrder?: 'asc' | 'desc';
+  sortOrder?: "asc" | "desc";
 }
 
 /**

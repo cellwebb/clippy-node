@@ -3,7 +3,7 @@
  * @description Type definitions for AI agent tools and tool management
  */
 
-import { UUID, Timestamp, Metadata, JsonValue, Result, Status } from './common';
+import { UUID, Timestamp, Metadata, JsonValue, Result, Status } from "./common";
 
 /**
  * Parameter definition for a tool
@@ -24,7 +24,7 @@ export interface ToolParameter {
   /** Parameter name */
   name: string;
   /** Parameter data type */
-  type: 'string' | 'number' | 'boolean' | 'array' | 'object';
+  type: "string" | "number" | "boolean" | "array" | "object";
   /** Human-readable description */
   description: string;
   /** Whether this parameter is required */
@@ -283,7 +283,7 @@ export interface ToolExecutionLog {
 export interface ToolManager {
   /** Tool registry instance */
   registry: ToolRegistry;
-  
+
   /**
    * Execute a tool by ID
    * @param toolId - ID of the tool to execute
@@ -293,7 +293,7 @@ export interface ToolManager {
   execute(
     toolId: UUID,
     parameters: Record<string, JsonValue>,
-    context?: ToolExecutionContext
+    context?: ToolExecutionContext,
   ): Promise<Result<JsonValue>>;
 
   /**
@@ -315,19 +315,19 @@ export interface ToolManager {
  */
 export enum ToolCategory {
   /** File system operations */
-  FILE_SYSTEM = 'file-system',
+  FILE_SYSTEM = "file-system",
   /** Database operations */
-  DATABASE = 'database',
+  DATABASE = "database",
   /** Network requests */
-  NETWORK = 'network',
+  NETWORK = "network",
   /** Data processing */
-  DATA_PROCESSING = 'data-processing',
+  DATA_PROCESSING = "data-processing",
   /** AI/ML operations */
-  AI_ML = 'ai-ml',
+  AI_ML = "ai-ml",
   /** Utility functions */
-  UTILITY = 'utility',
+  UTILITY = "utility",
   /** Custom user tools */
-  CUSTOM = 'custom'
+  CUSTOM = "custom",
 }
 
 /**
@@ -335,11 +335,11 @@ export enum ToolCategory {
  */
 export enum ToolPermission {
   /** Anyone can execute */
-  PUBLIC = 'public',
+  PUBLIC = "public",
   /** Requires authentication */
-  AUTHENTICATED = 'authenticated',
+  AUTHENTICATED = "authenticated",
   /** Requires specific role */
-  ROLE_BASED = 'role-based',
+  ROLE_BASED = "role-based",
   /** Admin only */
-  ADMIN = 'admin'
+  ADMIN = "admin",
 }

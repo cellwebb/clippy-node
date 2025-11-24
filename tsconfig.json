@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "commonjs",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM"],
     "outDir": "./dist",
     "rootDir": "./src",
     "strict": false,
@@ -25,7 +25,9 @@
     "moduleResolution": "node",
     "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+    "jsx": "react-jsx",
+    "allowJs": true
   },
   "include": [
     "src/**/*"
@@ -35,6 +37,9 @@
     "dist",
     "**/*.test.ts",
     "**/*.spec.ts",
-    "src/core/ai/usage-example.ts"
+    "src/core/ai/usage-example.ts",
+    "src/ui/aero",
+    "src/ui/aero-disabled",
+    "**/*.jsx"
   ]
 }

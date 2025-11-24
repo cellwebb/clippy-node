@@ -2,7 +2,7 @@
  * Project context and file analysis types
  */
 
-import { Result, JsonValue, Timestamp } from './common';
+import { Result, JsonValue, Timestamp } from "./common";
 
 /**
  * Basic file information for context analysis
@@ -32,14 +32,14 @@ export interface FileInfo {
  * File categories for organization and filtering
  */
 export enum FileCategory {
-  SOURCE = 'source',
-  CONFIG = 'config', 
-  DOCUMENTATION = 'documentation',
-  TEST = 'test',
-  BUILD = 'build',
-  ASSETS = 'assets',
-  TEMPORARY = 'temporary',
-  UNKNOWN = 'unknown'
+  SOURCE = "source",
+  CONFIG = "config",
+  DOCUMENTATION = "documentation",
+  TEST = "test",
+  BUILD = "build",
+  ASSETS = "assets",
+  TEMPORARY = "temporary",
+  UNKNOWN = "unknown",
 }
 
 /**
@@ -111,7 +111,16 @@ export interface ProjectMetadata {
  */
 export interface ProjectType {
   /** Primary project type */
-  type: 'nodejs' | 'python' | 'java' | 'go' | 'rust' | 'web' | 'mobile' | 'desktop' | 'unknown';
+  type:
+    | "nodejs"
+    | "python"
+    | "java"
+    | "go"
+    | "rust"
+    | "web"
+    | "mobile"
+    | "desktop"
+    | "unknown";
   /** Framework or libraries being used */
   frameworks: string[];
   /** Package managers detected */
@@ -193,7 +202,7 @@ export interface SecurityVulnerability {
   /** Vulnerability identifier (CVE, GHSA, etc.) */
   id: string;
   /** Severity level */
-  severity: 'low' | 'moderate' | 'high' | 'critical';
+  severity: "low" | "moderate" | "high" | "critical";
   /** Vulnerability title/summary */
   title: string;
   /** Detailed description */
@@ -223,7 +232,7 @@ export interface OutdatedDependency {
   /** Version wanted (as specified in package.json ranges) */
   wanted?: string;
   /** Latest version type (major, minor, patch) */
-  type: 'major' | 'minor' | 'patch';
+  type: "major" | "minor" | "patch";
 }
 
 /**
@@ -273,19 +282,19 @@ export interface ConfigurationFile {
  * Configuration file types
  */
 export enum ConfigurationType {
-  PACKAGE = 'package',
-  BUILD = 'build',
-  LINTING = 'linting',
-  FORMATTING = 'formatting',
-  TESTING = 'testing',
-  CI_CD = 'ci_cd',
-  DEPLOYMENT = 'deployment',
-  EDITOR = 'editor',
-  VERSION_CONTROL = 'version_control',
-  DOCUMENTATION = 'documentation',
-  ENVIRONMENT = 'environment',
-  SECURITY = 'security',
-  OTHER = 'other'
+  PACKAGE = "package",
+  BUILD = "build",
+  LINTING = "linting",
+  FORMATTING = "formatting",
+  TESTING = "testing",
+  CI_CD = "ci_cd",
+  DEPLOYMENT = "deployment",
+  EDITOR = "editor",
+  VERSION_CONTROL = "version_control",
+  DOCUMENTATION = "documentation",
+  ENVIRONMENT = "environment",
+  SECURITY = "security",
+  OTHER = "other",
 }
 
 /**
@@ -329,13 +338,13 @@ export interface ComplexityMetrics {
  */
 export enum ContextStrategy {
   /** Quick scan - basic file enumeration only */
-  QUICK = 'quick',
+  QUICK = "quick",
   /** Standard scan - includes dependency analysis */
-  STANDARD = 'standard',
+  STANDARD = "standard",
   /** Deep scan - includes code analysis and metrics */
-  DEEP = 'deep',
+  DEEP = "deep",
   /** Custom strategy defined by user */
-  CUSTOM = 'custom'
+  CUSTOM = "custom",
 }
 
 /**

@@ -8,6 +8,7 @@ import { analyzeProjectCommand } from './commands/analyze-project';
 import { docsCommand } from './commands/docs';
 import { configCommand } from './commands/config';
 import { chatCommand } from './commands/chat';
+import { askCommand } from './commands/ask';
 
 const program = new Command();
 
@@ -18,6 +19,7 @@ program
 
 // Register commands
 program.addCommand(configCommand);
+program.addCommand(askCommand);
 program.addCommand(chatCommand);
 program.addCommand(analyzeProjectCommand);
 program.addCommand(generateCommand);

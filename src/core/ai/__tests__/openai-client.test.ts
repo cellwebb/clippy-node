@@ -225,7 +225,7 @@ describe('OpenAIClient', () => {
       const result = await client.testConnection();
       expect(result).toBe(true);
       expect(fetch).toHaveBeenCalledWith(
-        'https://api.openai.com/v1/models',
+        'https://api.openai.com/v1/chat/completions',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({

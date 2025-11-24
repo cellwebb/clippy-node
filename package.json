@@ -1,67 +1,106 @@
 {
-  "name": "ai-coding-agent",
+  "name": "@clippyclippy/vaporwave-chat",
   "version": "1.0.0",
-  "description": "📎 AI-powered code generation, refactoring, and analysis tool",
-  "main": "dist/cli/index.js",
+  "description": "🌅 Clippy AI with retro-futuristic vaporwave UI - Maximum nostalgia for your coding assistant!",
+  "main": "dist/index.js",
   "bin": {
-    "ai-coder": "dist/cli/index.js",
-    "clippy": "dist/cli/index.js"
+    "clippy-vaporwave": "dist/bin/clippy-vaporwave.js",
+    "clippy-demo": "dist/demo/vaporwave-demo.js",
+    "clippy-web": "dist/demo/web-demo.js",
+    "clippy-aero": "dist/bin/clippy-aero.js"
   },
   "scripts": {
     "build": "tsc",
-    "dev": "tsx src/cli/index.ts",
-    "start": "node dist/cli/index.js",
+    "dev": "ts-node src/bin/clippy-vaporwave.ts",
+    "demo": "ts-node src/demo/vaporwave-demo.ts",
+    "web-demo": "ts-node src/demo/web-demo.ts",
+    "start": "node dist/bin/clippy-vaporwave.js",
+    "aero": "ts-node src/bin/simple-aero.ts",
+    "aero-demo": "ts-node src/bin/simple-aero.ts demo",
     "test": "jest",
-    "test:watch": "jest --watch",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
-    "clean": "rimraf dist",
-    "prepare": ""
+    "lint": "eslint src/**/*.ts",
+    "format": "prettier --write src/**/*.ts",
+    "prepare": "npm run build"
   },
   "keywords": [
+    "clippy",
     "ai",
-    "coding",
-    "cli",
-    "assistant",
+    "chat",
+    "vaporwave",
+    "retro",
+    "terminal",
+    "ui",
+    "nostalgic",
+    "coding-assistant",
     "typescript",
-    "node"
+    "80s",
+    "90s",
+    "synthwave"
   ],
-  "author": "AI Coding Agent Team",
+  "author": "Clippy AI Team",
   "license": "MIT",
-  "dependencies": {
-    "commander": "^11.1.0",
-    "chalk": "^5.3.0",
-    "inquirer": "^9.2.12",
-    "glob": "^10.3.10",
-    "semver": "^7.5.4",
-    "zod": "^3.22.4",
-    "fs-extra": "^11.1.1",
-    "dotenv": "^16.3.1",
-    "uuid": "^9.0.1"
-  },
-  "devDependencies": {
-    "@types/node": "^20.8.7",
-    "@types/jest": "^29.5.6",
-    "@types/fs-extra": "^11.0.4",
-    "@types/uuid": "^9.0.6",
-    "@types/inquirer": "^9.0.6",
-    "@typescript-eslint/eslint-plugin": "^6.9.0",
-    "@typescript-eslint/parser": "^6.9.0",
-    "eslint": "^8.52.0",
-    "jest": "^29.7.0",
-    "rimraf": "^5.0.5",
-    "tsx": "^4.1.2",
-    "typescript": "^5.2.2"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-org/ai-coding-agent.git"
+    "url": "https://github.com/clippyclippy/vaporwave-chat.git"
   },
-  "bugs": {
-    "url": "https://github.com/your-org/ai-coding-agent/issues"
+  "dependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/glob": "^8.1.0",
+    "@types/ink": "^0.5.2",
+    "@types/uuid": "^10.0.0",
+    "ansi-escapes": "^7.2.0",
+    "boxen": "^8.0.1",
+    "chalk": "^4.1.2",
+    "cli-spinners": "^3.3.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^9.4.1",
+    "dotenv": "^16.3.1",
+    "figlet": "^1.9.4",
+    "fs-extra": "^11.3.2",
+    "glob": "^13.0.0",
+    "gradient-string": "^3.0.0",
+    "ink": "^4.4.1",
+    "inquirer": "^8.2.5",
+    "kolorist": "^1.8.0",
+    "listr2": "^9.0.5",
+    "nanospinner": "^1.2.2",
+    "openai": "^4.104.0",
+    "ora": "^5.4.1",
+    "prompts": "^2.4.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "uuid": "^13.0.0",
+    "wrap-ansi": "^9.0.2"
   },
-  "homepage": "https://github.com/your-org/ai-coding-agent#readme"
+  "devDependencies": {
+    "@types/inquirer": "^9.0.3",
+    "@types/jest": "^29.5.3",
+    "@types/node": "^18.17.0",
+    "@typescript-eslint/eslint-plugin": "^6.2.1",
+    "@typescript-eslint/parser": "^6.2.1",
+    "eslint": "^8.46.0",
+    "jest": "^29.6.2",
+    "prettier": "^3.0.1",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.1",
+    "typescript": "^4.9.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/clippyclippy"
+  },
+  "oclif": {
+    "bin": "clippy-vaporwave"
+  }
 }

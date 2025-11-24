@@ -2,23 +2,23 @@
  * Context Builder - Orchestrates project context generation
  */
 
-import fs from 'fs-extra';
-import path from 'path';
-import { 
-  ProjectContext, 
-  ContextStrategy, 
+import fs from "fs-extra";
+import path from "path";
+import {
+  ProjectContext,
+  ContextStrategy,
   Result,
   FileCategory,
   CodeMetrics,
   ComplexityMetrics,
-  ContextOptions
-} from '../types';
-import { ProjectScanner } from './project-scanner';
-import { LanguageDetector } from '../languages/language-detector';
-import { DependencyAnalyzer } from './dependency-analyzer';
+  ContextOptions,
+} from "../types";
+import { ProjectScanner } from "./project-scanner";
+import { LanguageDetector } from "../languages/language-detector";
+import { DependencyAnalyzer } from "./dependency-analyzer";
 
 // Re-export for external use
-export { ContextOptions, ContextStrategy } from '../types';
+export { ContextOptions, ContextStrategy } from "../types";
 
 /**
  * Builds comprehensive project context for AI analysis
@@ -37,9 +37,12 @@ export class ProjectContextBuilder {
   /**
    * Build complete project context
    */
-  async buildContext(rootDir: string = process.cwd(), options: ContextOptions = {
-    strategy: ContextStrategy.STANDARD
-  }): Promise<Result<ProjectContext>> {
+  async buildContext(
+    rootDir: string = process.cwd(),
+    options: ContextOptions = {
+      strategy: ContextStrategy.STANDARD,
+    },
+  ): Promise<Result<ProjectContext>> {
     try {
       console.log(`📎 Building project context for: ${rootDir}`);
       const startTime = Date.now();
@@ -49,17 +52,19 @@ export class ProjectContextBuilder {
       if (!projectResult.success) {
         return {
           success: false,
-          error: projectResult.error
+          error: projectResult.error,
         };
       }
       const project = projectResult.data;
 
       // Step 2: Detect programming languages
-      const languagesResult = await this.languageDetector.detectLanguages(project.files);
+      const languagesResult = await this.languageDetector.detectLanguages(
+        project.files,
+      );
       if (!languagesResult.success) {
         return {
           success: false,
-          error: languagesResult.error
+          error: languagesResult.error,
         };
       }
       const languages = languagesResult.data;
@@ -67,14 +72,21 @@ export class ProjectContextBuilder {
       // Step 3: Analyze dependencies (if requested)
       let dependencies = this.createEmptyDependencyAnalysis();
       if (options.analyzeDependencies !== false) {
-        const depResult = await this.dependencyAnalyzer.analyzeDependencies(rootDir, project.metadata);
+        const depResult = await this.dependencyAnalyzer.analyzeDependencies(
+          rootDir,
+          project.metadata,
+        );
         if (depResult.success) {
           dependencies = depResult.data;
         }
       }
 
       // Step 4: Extract configuration files
-      const configurations = await this.extractConfigurations(rootDir, project.files, options);
+      const configurations = await this.extractConfigurations(
+        rootDir,
+        project.files,
+        options,
+      );
 
       // Step 5: Calculate code metrics (if requested)
       let metrics = this.createEmptyMetrics();
@@ -92,22 +104,23 @@ export class ProjectContextBuilder {
         metadata: {
           generationTime: Date.now() - startTime,
           filesAnalyzed: project.files.length,
-          strategy: options.strategy
-        }
+          strategy: options.strategy,
+        },
       };
 
       console.log(`✅ Context built in ${context.metadata.generationTime}ms`);
-      console.log(`📊 Analyzed ${context.metadata.filesAnalyzed} files, ${languages.length} languages`);
+      console.log(
+        `📊 Analyzed ${context.metadata.filesAnalyzed} files, ${languages.length} languages`,
+      );
 
       return {
         success: true,
-        data: context
+        data: context,
       };
-
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error : new Error(String(error))
+        error: error instanceof Error ? error : new Error(String(error)),
       };
     }
   }
@@ -115,34 +128,44 @@ export class ProjectContextBuilder {
   /**
    * Build quick context (minimal scanning)
    */
-  async buildQuickContext(rootDir: string = process.cwd()): Promise<Result<ProjectContext>> {
+  async buildQuickContext(
+    rootDir: string = process.cwd(),
+  ): Promise<Result<ProjectContext>> {
     return await this.buildContext(rootDir, {
       strategy: ContextStrategy.QUICK,
       maxFiles: 50,
       analyzeDependencies: false,
-      calculateMetrics: false
+      calculateMetrics: false,
     });
   }
 
   /**
    * Build deep context (comprehensive analysis)
    */
-  async buildDeepContext(rootDir: string = process.cwd()): Promise<Result<ProjectContext>> {
+  async buildDeepContext(
+    rootDir: string = process.cwd(),
+  ): Promise<Result<ProjectContext>> {
     return await this.buildContext(rootDir, {
       strategy: ContextStrategy.DEEP,
       includeContents: true,
       analyzeDependencies: true,
-      calculateMetrics: true
+      calculateMetrics: true,
     });
   }
 
   /**
    * Extract and parse configuration files
    */
-  private async extractConfigurations(rootDir: string, files: any[], options: ContextOptions): Promise<any[]> {
+  private async extractConfigurations(
+    rootDir: string,
+    files: any[],
+    options: ContextOptions,
+  ): Promise<any[]> {
     const configurations: any[] = [];
-    
-    const configFiles = files.filter(file => file.category === FileCategory.CONFIG);
+
+    const configFiles = files.filter(
+      (file) => file.category === FileCategory.CONFIG,
+    );
 
     for (const file of configFiles) {
       try {
@@ -162,30 +185,34 @@ export class ProjectContextBuilder {
   /**
    * Extract single configuration file
    */
-  private async extractConfiguration(file: any, rootDir: string, options: ContextOptions): Promise<any | null> {
+  private async extractConfiguration(
+    file: any,
+    rootDir: string,
+    options: ContextOptions,
+  ): Promise<any | null> {
     const filePath = path.join(rootDir, file.path);
     const config = {
       path: file.path,
       format: this.getConfigFormat(file.path),
       type: this.getConfigType(file.path),
       content: {},
-      appliesTo: []
+      appliesTo: [],
     };
 
     try {
       // Read and parse configuration
-      const content = await fs.readFile(filePath, 'utf-8');
-      
+      const content = await fs.readFile(filePath, "utf-8");
+
       switch (config.format) {
-        case 'json':
+        case "json":
           config.content = JSON.parse(content);
           break;
-        case 'yaml':
-        case 'yml':
+        case "yaml":
+        case "yml":
           // Would use yaml parser in production
           console.log(`🔧 YAML support not implemented for ${file.path}`);
           break;
-        case 'toml':
+        case "toml":
           // Would use toml parser in production
           console.log(`🔧 TOML support not implemented for ${file.path}`);
           break;
@@ -197,7 +224,6 @@ export class ProjectContextBuilder {
       config.appliesTo = this.getConfigAppliesTo(file.path, file.language);
 
       return config;
-
     } catch (error) {
       console.warn(`⚠️ Failed to parse config file ${file.path}:`, error);
       return null;
@@ -209,16 +235,23 @@ export class ProjectContextBuilder {
    */
   private getConfigFormat(filePath: string): string {
     const ext = path.extname(filePath).toLowerCase();
-    
+
     switch (ext) {
-      case '.json': return 'json';
-      case '.yaml': 
-      case '.yml': return 'yaml';
-      case '.toml': return 'toml';
-      case '.xml': return 'xml';
-      case '.ini': return 'ini';
-      case '.properties': return 'properties';
-      default: return 'text';
+      case ".json":
+        return "json";
+      case ".yaml":
+      case ".yml":
+        return "yaml";
+      case ".toml":
+        return "toml";
+      case ".xml":
+        return "xml";
+      case ".ini":
+        return "ini";
+      case ".properties":
+        return "properties";
+      default:
+        return "text";
     }
   }
 
@@ -227,21 +260,21 @@ export class ProjectContextBuilder {
    */
   private getConfigType(filePath: string): string {
     const lowerPath = filePath.toLowerCase();
-    
-    if (lowerPath.includes('package.json')) return 'package';
-    if (lowerPath.includes('tsconfig')) return 'typescript';
-    if (lowerPath.includes('webpack.config')) return 'webpack';
-    if (lowerPath.includes('vite.config')) return 'vite';
-    if (lowerPath.includes('jest.config')) return 'testing';
-    if (lowerPath.includes('eslint')) return 'linting';
-    if (lowerPath.includes('prettier')) return 'formatting';
-    if (lowerPath.includes('docker-compose')) return 'docker';
-    if (lowerPath.includes('dockerfile')) return 'docker';
-    if (lowerPath.includes('github')) return 'ci_cd';
-    if (lowerPath.includes('gitlab')) return 'ci_cd';
-    if (lowerPath.includes('.env')) return 'environment';
-    
-    return 'other';
+
+    if (lowerPath.includes("package.json")) return "package";
+    if (lowerPath.includes("tsconfig")) return "typescript";
+    if (lowerPath.includes("webpack.config")) return "webpack";
+    if (lowerPath.includes("vite.config")) return "vite";
+    if (lowerPath.includes("jest.config")) return "testing";
+    if (lowerPath.includes("eslint")) return "linting";
+    if (lowerPath.includes("prettier")) return "formatting";
+    if (lowerPath.includes("docker-compose")) return "docker";
+    if (lowerPath.includes("dockerfile")) return "docker";
+    if (lowerPath.includes("github")) return "ci_cd";
+    if (lowerPath.includes("gitlab")) return "ci_cd";
+    if (lowerPath.includes(".env")) return "environment";
+
+    return "other";
   }
 
   /**
@@ -249,43 +282,56 @@ export class ProjectContextBuilder {
    */
   private getConfigAppliesTo(filePath: string, language?: string): string[] {
     const appliesTo: string[] = [];
-    
+
     if (language) {
       appliesTo.push(language);
     }
-    
+
     const lowerPath = filePath.toLowerCase();
-    if (lowerPath.includes('typescript') || lowerPath.endsWith('.ts')) {
-      appliesTo.push('typescript');
+    if (lowerPath.includes("typescript") || lowerPath.endsWith(".ts")) {
+      appliesTo.push("typescript");
     }
-    if (lowerPath.includes('react') || lowerPath.includes('jsx')) {
-      appliesTo.push('react');
+    if (lowerPath.includes("react") || lowerPath.includes("jsx")) {
+      appliesTo.push("react");
     }
-    if (lowerPath.includes('vue')) {
-      appliesTo.push('vue');
+    if (lowerPath.includes("vue")) {
+      appliesTo.push("vue");
     }
-    if (lowerPath.includes('angular')) {
-      appliesTo.push('angular');
+    if (lowerPath.includes("angular")) {
+      appliesTo.push("angular");
     }
-    
-    return appliesTo.length > 0 ? appliesTo : ['general'];
+
+    return appliesTo.length > 0 ? appliesTo : ["general"];
   }
 
   /**
    * Calculate code metrics
    */
-  private async calculateCodeMetrics(files: any[], languages: any[]): Promise<CodeMetrics> {
-    const sourceFiles = files.filter(file => file.category === FileCategory.SOURCE);
+  private async calculateCodeMetrics(
+    files: any[],
+    languages: any[],
+  ): Promise<CodeMetrics> {
+    const sourceFiles = files.filter(
+      (file) => file.category === FileCategory.SOURCE,
+    );
     const totalLines = await this.calculateTotalLines(sourceFiles);
     const filesByCategory = this.countFilesByCategory(files);
-    
+
     const metrics: CodeMetrics = {
       totalLinesOfCode: totalLines,
       totalFiles: files.length,
       filesByCategory,
-      averageFileSize: Math.round(files.reduce((sum, f) => sum + f.size, 0) / files.length),
-      largestFile: files.reduce((largest, current) => current.size > largest.size ? current : largest),
-      mostRecent: files.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime())[0]
+      averageFileSize: Math.round(
+        files.reduce((sum, f) => sum + f.size, 0) / files.length,
+      ),
+      largestFile: files.reduce((largest, current) =>
+        current.size > largest.size ? current : largest,
+      ),
+      mostRecent: files.sort(
+        (a, b) =>
+          new Date(b.lastModified).getTime() -
+          new Date(a.lastModified).getTime(),
+      )[0],
     };
 
     return metrics;
@@ -301,9 +347,10 @@ export class ProjectContextBuilder {
 
     for (const file of files.slice(0, maxFilesToAnalyze)) {
       try {
-        if (file.size < 1024 * 1024) { // Skip files > 1MB
-          const content = await fs.readFile(file.absolutePath, 'utf-8');
-          totalLines += content.split('\n').length;
+        if (file.size < 1024 * 1024) {
+          // Skip files > 1MB
+          const content = await fs.readFile(file.absolutePath, "utf-8");
+          totalLines += content.split("\n").length;
           processed++;
         }
       } catch (error) {
@@ -315,7 +362,9 @@ export class ProjectContextBuilder {
     if (files.length > maxFilesToAnalyze) {
       // Estimate lines for remaining files
       const avgLinesPerFile = processed > 0 ? totalLines / processed : 100;
-      totalLines += Math.round(avgLinesPerFile * (files.length - maxFilesToAnalyze));
+      totalLines += Math.round(
+        avgLinesPerFile * (files.length - maxFilesToAnalyze),
+      );
     }
 
     return totalLines;
@@ -326,7 +375,7 @@ export class ProjectContextBuilder {
    */
   private countFilesByCategory(files: any[]): Record<FileCategory, number> {
     const counts: Record<string, number> = {};
-    
+
     for (const file of files) {
       counts[file.category] = (counts[file.category] || 0) + 1;
     }
@@ -352,7 +401,7 @@ export class ProjectContextBuilder {
       peer: {},
       optional: {},
       vulnerabilities: [],
-      outdated: []
+      outdated: [],
     };
   }
 
@@ -366,23 +415,23 @@ export class ProjectContextBuilder {
       filesByCategory: {} as Record<FileCategory, number>,
       averageFileSize: 0,
       largestFile: {
-        path: '',
-        absolutePath: '',
-        extension: '',
+        path: "",
+        absolutePath: "",
+        extension: "",
         size: 0,
-        lastModified: '',
+        lastModified: "",
         isDirectory: false,
-        category: FileCategory.UNKNOWN
+        category: FileCategory.UNKNOWN,
       },
       mostRecent: {
-        path: '',
-        absolutePath: '',
-        extension: '',
+        path: "",
+        absolutePath: "",
+        extension: "",
         size: 0,
-        lastModified: '',
+        lastModified: "",
         isDirectory: false,
-        category: FileCategory.UNKNOWN
-      }
+        category: FileCategory.UNKNOWN,
+      },
     };
   }
 
@@ -391,22 +440,35 @@ export class ProjectContextBuilder {
    */
   getContextSummary(context: ProjectContext): string {
     const lines: string[] = [];
-    
-    lines.push(`📎 Project: ${context.project.metadata.name || 'Unknown'}`);
-    lines.push(`📂 Type: ${context.project.type.type} (${context.project.type.frameworks.join(', ')})`);
+
+    lines.push(`📎 Project: ${context.project.metadata.name || "Unknown"}`);
+    lines.push(
+      `📂 Type: ${context.project.type.type} (${context.project.type.frameworks.join(", ")})`,
+    );
     lines.push(`📊 Files: ${context.metadata.filesAnalyzed} total`);
-    
-    const primaryLanguage = this.languageDetector.getPrimaryLanguage(context.languages);
+
+    const primaryLanguage = this.languageDetector.getPrimaryLanguage(
+      context.languages,
+    );
     if (primaryLanguage) {
-      lines.push(`🔤 Language: ${primaryLanguage.language} (${primaryLanguage.linesOfCode} lines, ${primaryLanguage.fileCount} files)`);
+      lines.push(
+        `🔤 Language: ${primaryLanguage.language} (${primaryLanguage.linesOfCode} lines, ${primaryLanguage.fileCount} files)`,
+      );
     }
-    
-    if (context.dependencies.direct && Object.keys(context.dependencies.direct).length > 0) {
-      lines.push(`📦 Dependencies: ${Object.keys(context.dependencies.direct).length} direct`);
+
+    if (
+      context.dependencies.direct &&
+      Object.keys(context.dependencies.direct).length > 0
+    ) {
+      lines.push(
+        `📦 Dependencies: ${Object.keys(context.dependencies.direct).length} direct`,
+      );
     }
-    
-    lines.push(`⚡ Generated in ${context.metadata.generationTime}ms using ${context.metadata.strategy} strategy`);
-    
-    return lines.join('\n');
+
+    lines.push(
+      `⚡ Generated in ${context.metadata.generationTime}ms using ${context.metadata.strategy} strategy`,
+    );
+
+    return lines.join("\n");
   }
 }

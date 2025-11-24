@@ -2,26 +2,28 @@
  * Dependency Analyzer - Analyzes project dependencies and vulnerabilities
  */
 
-import fs from 'fs-extra';
-import path from 'path';
+import fs from "fs-extra";
+import path from "path";
 import {
   DependencyAnalysis,
   DependencyInfo,
   SecurityVulnerability,
   OutdatedDependency,
   ProjectMetadata,
-  Result
-} from '../types';
+  Result,
+} from "../types";
 
 /**
  * Analyzes project dependencies and security
  */
 export class DependencyAnalyzer {
-  
   /**
    * Analyze project dependencies from package files
    */
-  async analyzeDependencies(rootDir: string, metadata: ProjectMetadata): Promise<Result<DependencyAnalysis>> {
+  async analyzeDependencies(
+    rootDir: string,
+    metadata: ProjectMetadata,
+  ): Promise<Result<DependencyAnalysis>> {
     try {
       console.log(`📦 Analyzing project dependencies...`);
 
@@ -32,7 +34,7 @@ export class DependencyAnalyzer {
         peer: {},
         optional: {},
         vulnerabilities: [],
-        outdated: []
+        outdated: [],
       };
 
       // Analyze package.json
@@ -47,17 +49,18 @@ export class DependencyAnalyzer {
       // Analyze requirements.txt
       await this.analyzeRequirementsTxt(rootDir, analysis);
 
-      console.log(`✅ Analyzed ${Object.keys(analysis.direct).length} direct dependencies`);
+      console.log(
+        `✅ Analyzed ${Object.keys(analysis.direct).length} direct dependencies`,
+      );
 
       return {
         success: true,
-        data: analysis
+        data: analysis,
       };
-
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error : new Error(String(error))
+        error: error instanceof Error ? error : new Error(String(error)),
       };
     }
   }
@@ -65,10 +68,13 @@ export class DependencyAnalyzer {
   /**
    * Analyze Node.js package.json dependencies
    */
-  private async analyzePackageJson(rootDir: string, analysis: DependencyAnalysis): Promise<void> {
-    const packageJsonPath = path.join(rootDir, 'package.json');
-    
-    if (!await fs.pathExists(packageJsonPath)) {
+  private async analyzePackageJson(
+    rootDir: string,
+    analysis: DependencyAnalysis,
+  ): Promise<void> {
+    const packageJsonPath = path.join(rootDir, "package.json");
+
+    if (!(await fs.pathExists(packageJsonPath))) {
       return;
     }
 
@@ -77,32 +83,55 @@ export class DependencyAnalyzer {
 
       // Process dependencies
       if (packageJson.dependencies) {
-        for (const [name, version] of Object.entries(packageJson.dependencies)) {
-          analysis.direct[name] = await this.createDependencyInfo(name, version as string, 'npm');
+        for (const [name, version] of Object.entries(
+          packageJson.dependencies,
+        )) {
+          analysis.direct[name] = await this.createDependencyInfo(
+            name,
+            version as string,
+            "npm",
+          );
         }
       }
 
       // Process dev dependencies
       if (packageJson.devDependencies) {
-        for (const [name, version] of Object.entries(packageJson.devDependencies)) {
-          analysis.dev![name] = await this.createDependencyInfo(name, version as string, 'npm');
+        for (const [name, version] of Object.entries(
+          packageJson.devDependencies,
+        )) {
+          analysis.dev![name] = await this.createDependencyInfo(
+            name,
+            version as string,
+            "npm",
+          );
         }
       }
 
       // Process peer dependencies
       if (packageJson.peerDependencies) {
-        for (const [name, version] of Object.entries(packageJson.peerDependencies)) {
-          analysis.peer![name] = await this.createDependencyInfo(name, version as string, 'npm');
+        for (const [name, version] of Object.entries(
+          packageJson.peerDependencies,
+        )) {
+          analysis.peer![name] = await this.createDependencyInfo(
+            name,
+            version as string,
+            "npm",
+          );
         }
       }
 
       // Process optional dependencies
       if (packageJson.optionalDependencies) {
-        for (const [name, version] of Object.entries(packageJson.optionalDependencies)) {
-          analysis.optional![name] = await this.createDependencyInfo(name, version as string, 'npm');
+        for (const [name, version] of Object.entries(
+          packageJson.optionalDependencies,
+        )) {
+          analysis.optional![name] = await this.createDependencyInfo(
+            name,
+            version as string,
+            "npm",
+          );
         }
       }
-
     } catch (error) {
       console.warn(`⚠️ Failed to parse package.json:`, error);
     }
@@ -111,21 +140,27 @@ export class DependencyAnalyzer {
   /**
    * Analyze Python pyproject.toml dependencies
    */
-  private async analyzePyprojectToml(rootDir: string, analysis: DependencyAnalysis): Promise<void> {
-    const pyprojectPath = path.join(rootDir, 'pyproject.toml');
-    
-    if (!await fs.pathExists(pyprojectPath)) {
+  private async analyzePyprojectToml(
+    rootDir: string,
+    analysis: DependencyAnalysis,
+  ): Promise<void> {
+    const pyprojectPath = path.join(rootDir, "pyproject.toml");
+
+    if (!(await fs.pathExists(pyprojectPath))) {
       return;
     }
 
     try {
-      const content = await fs.readFile(pyprojectPath, 'utf-8');
+      const content = await fs.readFile(pyprojectPath, "utf-8");
       const dependencies = this.parsePyprojectDependencies(content);
 
       for (const [name, version] of Object.entries(dependencies)) {
-        analysis.direct[name] = await this.createDependencyInfo(name, version as string, 'pip');
+        analysis.direct[name] = await this.createDependencyInfo(
+          name,
+          version as string,
+          "pip",
+        );
       }
-
     } catch (error) {
       console.warn(`⚠️ Failed to parse pyproject.toml:`, error);
     }
@@ -134,21 +169,27 @@ export class DependencyAnalyzer {
   /**
    * Analyze Rust Cargo.toml dependencies
    */
-  private async analyzeCargoToml(rootDir: string, analysis: DependencyAnalysis): Promise<void> {
-    const cargoPath = path.join(rootDir, 'Cargo.toml');
-    
-    if (!await fs.pathExists(cargoPath)) {
+  private async analyzeCargoToml(
+    rootDir: string,
+    analysis: DependencyAnalysis,
+  ): Promise<void> {
+    const cargoPath = path.join(rootDir, "Cargo.toml");
+
+    if (!(await fs.pathExists(cargoPath))) {
       return;
     }
 
     try {
-      const content = await fs.readFile(cargoPath, 'utf-8');
+      const content = await fs.readFile(cargoPath, "utf-8");
       const dependencies = this.parseCargoDependencies(content);
 
       for (const [name, version] of Object.entries(dependencies)) {
-        analysis.direct[name] = await this.createDependencyInfo(name, version as string, 'cargo');
+        analysis.direct[name] = await this.createDependencyInfo(
+          name,
+          version as string,
+          "cargo",
+        );
       }
-
     } catch (error) {
       console.warn(`⚠️ Failed to parse Cargo.toml:`, error);
     }
@@ -157,21 +198,27 @@ export class DependencyAnalyzer {
   /**
    * Analyze Python requirements.txt dependencies
    */
-  private async analyzeRequirementsTxt(rootDir: string, analysis: DependencyAnalysis): Promise<void> {
-    const requirementsPath = path.join(rootDir, 'requirements.txt');
-    
-    if (!await fs.pathExists(requirementsPath)) {
+  private async analyzeRequirementsTxt(
+    rootDir: string,
+    analysis: DependencyAnalysis,
+  ): Promise<void> {
+    const requirementsPath = path.join(rootDir, "requirements.txt");
+
+    if (!(await fs.pathExists(requirementsPath))) {
       return;
     }
 
     try {
-      const content = await fs.readFile(requirementsPath, 'utf-8');
+      const content = await fs.readFile(requirementsPath, "utf-8");
       const dependencies = this.parseRequirementsTxt(content);
 
       for (const [name, version] of Object.entries(dependencies)) {
-        analysis.direct[name] = await this.createDependencyInfo(name, version as string, 'pip');
+        analysis.direct[name] = await this.createDependencyInfo(
+          name,
+          version as string,
+          "pip",
+        );
       }
-
     } catch (error) {
       console.warn(`⚠️ Failed to parse requirements.txt:`, error);
     }
@@ -182,26 +229,33 @@ export class DependencyAnalyzer {
    */
   private parsePyprojectDependencies(content: string): Record<string, string> {
     const dependencies: Record<string, string> = {};
-    const lines = content.split('\n');
+    const lines = content.split("\n");
     let inDependencies = false;
 
     for (const line of lines) {
       const trimmed = line.trim();
-      
-      if (trimmed === '[tool.poetry.dependencies]' || trimmed === '[project.dependencies]') {
+
+      if (
+        trimmed === "[tool.poetry.dependencies]" ||
+        trimmed === "[project.dependencies]"
+      ) {
         inDependencies = true;
         continue;
       }
-      
-      if (inDependencies && trimmed.startsWith('[') && !trimmed.includes('dependencies')) {
+
+      if (
+        inDependencies &&
+        trimmed.startsWith("[") &&
+        !trimmed.includes("dependencies")
+      ) {
         break;
       }
-      
-      if (inDependencies && trimmed !== '') {
+
+      if (inDependencies && trimmed !== "") {
         const match = trimmed.match(/^(\w+)(?:\s*=\s*["']([^"']+)["'])?/);
         if (match) {
           const name = match[1];
-          const version = match[2] || '*';
+          const version = match[2] || "*";
           dependencies[name] = version;
         }
       }
@@ -215,22 +269,22 @@ export class DependencyAnalyzer {
    */
   private parseCargoDependencies(content: string): Record<string, string> {
     const dependencies: Record<string, string> = {};
-    const lines = content.split('\n');
+    const lines = content.split("\n");
     let inDependencies = false;
 
     for (const line of lines) {
       const trimmed = line.trim();
-      
-      if (trimmed === '[dependencies]') {
+
+      if (trimmed === "[dependencies]") {
         inDependencies = true;
         continue;
       }
-      
-      if (inDependencies && trimmed.startsWith('[')) {
+
+      if (inDependencies && trimmed.startsWith("[")) {
         break;
       }
-      
-      if (inDependencies && trimmed !== '') {
+
+      if (inDependencies && trimmed !== "") {
         const match = trimmed.match(/^(\w+)\s*=\s*["']([^"']+)["']/);
         if (match) {
           const name = match[1];
@@ -248,12 +302,12 @@ export class DependencyAnalyzer {
    */
   private parseRequirementsTxt(content: string): Record<string, string> {
     const dependencies: Record<string, string> = {};
-    const lines = content.split('\n');
+    const lines = content.split("\n");
 
     for (const line of lines) {
       const trimmed = line.trim();
-      
-      if (trimmed === '' || trimmed.startsWith('#')) {
+
+      if (trimmed === "" || trimmed.startsWith("#")) {
         continue;
       }
 
@@ -262,7 +316,7 @@ export class DependencyAnalyzer {
       if (match) {
         dependencies[match[1]] = `${match[2]}${match[3]}`;
       } else if (/^[a-zA-Z0-9\-_]+$/.test(trimmed)) {
-        dependencies[trimmed] = '*';
+        dependencies[trimmed] = "*";
       }
     }
 
@@ -272,14 +326,18 @@ export class DependencyAnalyzer {
   /**
    * Create dependency info object
    */
-  private async createDependencyInfo(name: string, version: string, packageManager: string): Promise<DependencyInfo> {
+  private async createDependencyInfo(
+    name: string,
+    version: string,
+    packageManager: string,
+  ): Promise<DependencyInfo> {
     const info: DependencyInfo = {
       name,
       version,
       // In a real implementation, would fetch this from npm/PyPI/crates.io
       // For now, provide basic info
       homepage: this.getDependencyHomepage(name, packageManager),
-      repository: this.getDependencyRepository(name, packageManager)
+      repository: this.getDependencyRepository(name, packageManager),
     };
 
     return info;
@@ -288,13 +346,16 @@ export class DependencyAnalyzer {
   /**
    * Get dependency homepage URL
    */
-  private getDependencyHomepage(name: string, packageManager: string): string | undefined {
+  private getDependencyHomepage(
+    name: string,
+    packageManager: string,
+  ): string | undefined {
     switch (packageManager) {
-      case 'npm':
+      case "npm":
         return `https://www.npmjs.com/package/${name}`;
-      case 'pip':
+      case "pip":
         return `https://pypi.org/project/${name}`;
-      case 'cargo':
+      case "cargo":
         return `https://crates.io/crates/${name}`;
       default:
         return undefined;
@@ -304,7 +365,10 @@ export class DependencyAnalyzer {
   /**
    * Get dependency repository URL
    */
-  private getDependencyRepository(name: string, packageManager: string): string | undefined {
+  private getDependencyRepository(
+    name: string,
+    packageManager: string,
+  ): string | undefined {
     // In a real implementation, would fetch from package registry API
     return undefined;
   }
@@ -312,7 +376,9 @@ export class DependencyAnalyzer {
   /**
    * Check for security vulnerabilities
    */
-  async checkVulnerabilities(analysis: DependencyAnalysis): Promise<SecurityVulnerability[]> {
+  async checkVulnerabilities(
+    analysis: DependencyAnalysis,
+  ): Promise<SecurityVulnerability[]> {
     // In a real implementation, would integrate with security databases
     // such as npm audit, safety for Python, cargo audit, etc.
     console.log(`🔒 Security vulnerability checking not implemented yet`);
@@ -322,7 +388,9 @@ export class DependencyAnalyzer {
   /**
    * Check for outdated dependencies
    */
-  async checkOutdated(analysis: DependencyAnalysis): Promise<OutdatedDependency[]> {
+  async checkOutdated(
+    analysis: DependencyAnalysis,
+  ): Promise<OutdatedDependency[]> {
     // In a real implementation, would compare with latest versions
     console.log(`📈 Outdated dependency checking not implemented yet`);
     return [];
@@ -333,26 +401,26 @@ export class DependencyAnalyzer {
    */
   getDependencySummary(analysis: DependencyAnalysis): string {
     const lines: string[] = [];
-    
+
     const directCount = Object.keys(analysis.direct).length;
     const devCount = Object.keys(analysis.dev || {}).length;
     const peerCount = Object.keys(analysis.peer || {}).length;
     const totalDirect = directCount + devCount + peerCount;
-    
+
     lines.push(`📦 Dependencies Analysis:`);
     lines.push(`  Direct: ${directCount}`);
     if (devCount > 0) lines.push(`  Dev: ${devCount}`);
     if (peerCount > 0) lines.push(`  Peer: ${peerCount}`);
     lines.push(`  Total: ${totalDirect}`);
-    
+
     if (analysis.vulnerabilities.length > 0) {
       lines.push(`  ⚠️ Vulnerabilities: ${analysis.vulnerabilities.length}`);
     }
-    
+
     if (analysis.outdated.length > 0) {
       lines.push(`  📈 Outdated: ${analysis.outdated.length}`);
     }
 
-    return lines.join('\n');
+    return lines.join("\n");
   }
 }

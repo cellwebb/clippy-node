@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📎 Clippy AI - Vaporwave Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --vapor-purple: #9D4EDD;
+            --vapor-pink: #FF006E;
+            --vapor-cyan: #00F5FF;
+            --vapor-green: #39FF14;
+            --vapor-chrome: #C0C0C0;
+            --vapor-sunset: #FF6B35;
+            --vapor-grid: #3A3A3A;
+            --vapor-text: #F0F0F0;
+            --vapor-glitch: #FF1744;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(180deg, #1a0033 0%, #330066 50%, #4d0099 100%);
+            color: var(--vapor-text);
+            min-height: 100vh;
+            image-rendering: pixelated;
+            overflow-x: hidden;
+        }
+
+        /* CRT Scanlines Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Retro Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(58, 58, 58, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(58, 58, 58, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 10s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Vaporwave Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px var(--vapor-purple), 0 0 20px var(--vapor-purple); }
+            to { text-shadow: 0 0 20px var(--vapor-cyan), 0 0 30px var(--vapor-cyan); }
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--vapor-purple), var(--vapor-pink), var(--vapor-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter:hue-rotate(30deg); }
+        }
+
+        .sub-title {
+            font-size: 1.2rem;
+            color: var(--vapor-chrome);
+            margin-top: 10px;
+            letter-spacing: 4px;
+        }
+
+        /* Retro Terminal Window */
+        .terminal-window {
+            background: rgba(26, 0, 51, 0.9);
+            border: 2px solid var(--vapor-chrome);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 30px rgba(157, 78, 221, 0.5),
+                0 0 50px rgba(255, 0, 110, 0.3),
+                inset 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--vapor-grid);
+            margin-bottom: 20px;
+        }
+
+        .terminal-title {
+            color: var(--vapor-cyan);
+            font-weight: 700;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .control-btn.close { background: var(--vapor-glitch); }
+        .control-btn.minimize { background: var(--vapor-sunset); }
+        .control-btn.maximize { background: var(--vapor-green); }
+
+        /* Chat Container */
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--vapor-grid);
+            border-radius: 5px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: var(--vapor-grid);
+            border-radius: 5px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--vapor-purple), var(--vapor-pink));
+            border-radius: 5px;
+        }
+
+        /* Message Styles */
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            position: relative;
+            border-left: 3px solid var(--vapor-purple);
+            animation: message-in 0.3s ease-out;
+        }
+
+        @keyframes message-in {
+            from { 
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            border-left-color: var(--vapor-cyan);
+            background: rgba(0, 245, 255, 0.1);
+            text-align: right;
+        }
+
+        .message.assistant {
+            border-left-color: var(--vapor-purple);
+            background: rgba(157, 78, 221, 0.1);
+        }
+
+        .message-content {
+            display: inline-block;
+            max-width: 80%;
+            text-align: left;
+        }
+
+        .message.user .message-content {
+            text-align: right;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+        }
+
+        .typing-indicator::after {
+            content: '▒';
+            animation: typing 1s steps(3) infinite;
+        }
+
+        @keyframes typing {
+            0%, 20% { content: '▒'; }
+            40% { content: '▓'; }
+            60%, 100% { content: '░'; }
+        }
+
+        /* Input Area */
+        .input-area {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .vapor-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--vapor-grid);
+            color: var(--vapor-text);
+            padding: 12px;
+            border-radius: 5px;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .vapor-input:focus {
+            outline: none;
+            border-color: var(--vapor-cyan);
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+        }
+
+        .vapor-button {
+            background: linear-gradient(45deg, var(--vapor-purple), var(--vapor-pink));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .vapor-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
+        }
+
+        .vapor-button:active {
+            transform: translateY(0);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(58, 58, 58, 0.3);
+            border: 1px solid var(--vapor-grid);
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--vapor-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            animation: glitch 0.3s ease-in-out;
+        }
+
+        @keyframes glitch {
+            0%, 100% { 
+                text-shadow: 
+                    2px 2px 0 var(--vapor-cyan),
+                    -2px -2px 0 var(--vapor-pink);
+            }
+            25% { 
+                text-shadow: 
+                    2px -2px 0 var(--vapor-pink),
+                    -2px 2px 0 var(--vapor-cyan);
+            }
+            50% { 
+                text-shadow: 
+                    -2px 2px 0 var(--vapor-cyan),
+                    2px -2px 0 var(--vapor-pink);
+            }
+            75% { 
+                text-shadow: 
+                    -2px -2px 0 var(--vapor-pink),
+                    2px 2px 0 var(--vapor-cyan);
+            }
+        }
+
+        /* Floating Elements */
+        .floating-clippy {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+            z-index: 100;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .floating-clippy:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1 class="main-title">📎 CLIPPY AI</h1>
+            <p class="sub-title">V A P O R W A V E   E D I T I O N</p>
+        </header>
+
+        <main class="terminal-window">
+            <div class="terminal-header">
+                <span class="terminal-title">clippy-console.exe</span>
+                <div class="terminal-controls">
+                    <button class="control-btn minimize"></button>
+                    <button class="control-btn maximize"></button>
+                    <button class="control-btn close"></button>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <div class="message assistant">
+                    <div class="message-content">
+                        📎 Hey there! I'm feeling totally radical and ready to help you code! 🌅<br>
+                        What can I help you with today?
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input 
+                    type="text" 
+                    class="vapor-input" 
+                    id="messageInput" 
+                    placeholder="Enter your coding question..."
+                    autocomplete="off"
+                >
+                <button class="vapor-button" id="sendButton">Send</button>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-indicator"></div>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span>VAPORWAVE MODE: ENGAGED</span>
+                </div>
+                <div class="status-item">
+                    <span>AESTHETIC: RETRO-FUTURISTIC</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="floating-clippy" id="floatingClippy">📎</div>
+
+    <script>
+        // Chat functionality
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const floatingClippy = document.getElementById('floatingClippy');
+
+        const clippyResponses = [
+            "📎 Totally awesome question! Let me help you with that... ⚡",
+            "🌅 I'm processing your request through the digital waves... ✨",
+            "📎 That's a radical coding problem! Here's what I think... 💾",
+            "⚡ Accessing vaporwave knowledge banks... Here's the solution! 🌆",
+            "📎 I'm feeling the cyber-rhythms on this one... Check this out! 🎮"
+        ];
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = '📎 Thinking<span class="typing-indicator"></span>';
+            
+            typingDiv.appendChild(contentDiv);
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            messageInput.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate response after delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                
+                // Random Clippy response
+                const randomResponse = clippyResponses[Math.floor(Math.random() * clippyResponses.length)];
+                addMessage(randomResponse);
+
+                // Occasional glitch effect
+                if (Math.random() > 0.7) {
+                    chatContainer.classList.add('glitch');
+                    setTimeout(() => {
+                        chatContainer.classList.remove('glitch');
+                    }, 300);
+                }
+            }, 1000 + Math.random() * 1000);
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Floating Clippy interactions
+        floatingClippy.addEventListener('click', () => {
+            floatingClippy.textContent = floatingClippy.textContent === '📎' ? '🌅' : '📎';
+            floatingClippy.style.transform = 'rotate(360deg) scale(1.2)';
+            setTimeout(() => {
+                floatingClippy.style.transform = '';
+            }, 300);
+        });
+
+        // Welcome animation on load
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                document.body.style.transition = 'opacity 1s ease-in';
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+
+        // Terminal controls
+        document.querySelector('.control-btn.close').addEventListener('click', () => {
+            document.body.style.transition = 'opacity 0.5s ease-out';
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.close();
+            }, 500);
+        });
+
+        document.querySelector('.control-btn.minimize').addEventListener('click', () => {
+            document.querySelector('.terminal-window').style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                document.querySelector('.terminal-window').style.transform = '';
+            }, 300);
+        });
+
+        document.querySelector('.control-btn.maximize').addEventListener('click', () => {
+            document.querySelector('.terminal-window').style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                document.querySelector('.terminal-window').style.transform = '';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

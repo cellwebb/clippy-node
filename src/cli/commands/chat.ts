@@ -77,7 +77,7 @@ async function startChatLoop(agent: AIAgent): Promise<void> {
     prompt: chalk.cyan('🤖 Chat: ')
   });
 
-  let contextInfo = '';
+  const contextInfo = '';
   
   // Show session info
   const toolCount = await getToolCount(agent);

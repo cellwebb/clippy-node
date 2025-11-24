@@ -199,7 +199,13 @@ export class OpenAIClient extends BaseApiClient {
    */
   override async testConnection(): Promise<boolean> {
     try {
-      await this.makeRequest('/models', {});
+      // Send a minimal completion request to test connection
+      const testRequest = {
+        model: this.model,
+        messages: [{ role: 'user' as const, content: 'ping' }],
+        max_tokens: 1
+      };
+      await this.makeRequest('/chat/completions', testRequest);
       return true;
     } catch (error) {
       console.error('Connection test failed:', error);

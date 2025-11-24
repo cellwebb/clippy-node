@@ -7,6 +7,7 @@ import { analyzeCommand } from './commands/analyze';
 import { analyzeProjectCommand } from './commands/analyze-project';
 import { docsCommand } from './commands/docs';
 import { configCommand } from './commands/config';
+import { chatCommand } from './commands/chat';
 
 const program = new Command();
 
@@ -17,6 +18,7 @@ program
 
 // Register commands
 program.addCommand(configCommand);
+program.addCommand(chatCommand);
 program.addCommand(analyzeProjectCommand);
 program.addCommand(generateCommand);
 program.addCommand(refactorCommand);

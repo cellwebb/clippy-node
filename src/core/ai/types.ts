@@ -7,6 +7,7 @@ export interface AIMessage {
   content: string;
   toolCallId?: string;
   toolName?: string;
+  tool_calls?: ToolCall[];
 }
 
 export interface ToolDefinition {

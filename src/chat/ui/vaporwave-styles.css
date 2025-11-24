@@ -1,0 +1,389 @@
+/* 🌅 Vaporwave UI Styles - 90s Retro-Futuristic Aesthetic */
+
+:root {
+  /* Vaporwave Color Palette */
+  --vapor-primary: #FF006E;      /* Hot Pink */
+  --vapor-secondary: #9D4EDD;    /* Purple */
+  --vapor-accent: #00F5FF;       /* Cyan */
+  --vapor-green: #39FF14;        /* Neon Green */
+  --vapor-orange: #FF6B35;       /* Orange */
+  --vapor-dark: #0A0E27;         /* Dark Space Blue */
+  --vapor-darker: #030712;       /* Even Darker */
+  
+  /* Retro Effects */
+  --glitch-intensity: 0.2;
+  --scanline-opacity: 0.1;
+  --chrome-brightness: 1.2;
+  --chrome-contrast: 1.1;
+}
+
+/* 🌅 Base Vaporwave Styling */
+.vaporwave-container {
+  background: linear-gradient(135deg, var(--vapor-darker) 0%, var(--vapor-dark) 100%);
+  color: var(--vapor-accent);
+  font-family: 'Courier New', monospace;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+/* CRT Scanline Effect */
+.vaporwave-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, var(--scanline-opacity)) 0px,
+    transparent 1px,
+    transparent 2px,
+    rgba(0, 0, 0, var(--scanline-opacity)) 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 🌅 Vaporwave Headers */
+.vaporwave-header {
+  color: var(--vapor-primary);
+  font-size: 2.5rem;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 
+    0 0 10px var(--vapor-primary),
+    0 0 20px var(--vapor-secondary),
+    0 0 30px var(--vapor-accent);
+  margin: 2rem 0;
+  animation: vaporwave-pulse 3s ease-in-out infinite;
+}
+
+.vaporwave-subheader {
+  color: var(--vapor-secondary);
+  font-size: 1.5rem;
+  text-align: center;
+  text-shadow: 0 0 8px var(--vapor-secondary);
+  margin: 1rem 0;
+}
+
+/* 🌅 Retro Chrome Text Effect */
+.vaporwave-chrome {
+  background: linear-gradient(
+    45deg,
+    var(--vapor-primary) 0%,
+    var(--vapor-accent) 25%,
+    var(--vapor-secondary) 50%,
+    var(--vapor-green) 75%,
+    var(--vapor-primary) 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: brightness(var(--chrome-brightness)) contrast(var(--chrome-contrast));
+  animation: chrome-shimmer 3s ease-in-out infinite;
+}
+
+/* 🌅 Glitch Effects */
+.vaporwave-glitch {
+  position: relative;
+  color: var(--vapor-accent);
+  animation: glitch-main var(--glitch-intensity) infinite;
+}
+
+.vaporwave-glitch::before,
+.vaporwave-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vaporwave-glitch::before {
+  color: var(--vapor-primary);
+  z-index: -1;
+  animation: glitch-rgb-1 0.5s infinite;
+}
+
+.vaporwave-glitch::after {
+  color: var(--vapor-secondary);
+  z-index: -2;
+  animation: glitch-rgb-2 0.5s infinite;
+}
+
+/* 🌅 Message Styling */
+.vaporwave-message {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid var(--vapor-secondary);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 0.5rem 0;
+  position: relative;
+  box-shadow: 
+    0 0 20px rgba(157, 78, 221, 0.3),
+    inset 0 0 20px rgba(0, 245, 255, 0.1);
+}
+
+.vaporwave-message.enthusiastic {
+  border-color: var(--vapor-primary);
+  color: var(--vapor-green);
+  animation: message-glow-enthusiastic 2s ease-in-out infinite;
+}
+
+.vaporwave-message.technical {
+  border-color: var(--vapor-accent);
+  color: var(--vapor-accent);
+  background: rgba(0, 245, 255, 0.1);
+}
+
+.vaporwave-message.helpful {
+  border-color: var(--vapor-orange);
+  color: var(--vapor-green);
+}
+
+.vaporwave-message.concerned {
+  border-color: var(--vapor-primary);
+  color: var(--vapor-primary);
+  background: rgba(255, 0, 110, 0.1);
+}
+
+/* 🌅 Button Styling */
+.vaporwave-button {
+  background: linear-gradient(45deg, var(--vapor-primary), var(--vapor-secondary));
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.vaporwave-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.vaporwave-button:hover::before {
+  left: 100%;
+}
+
+.vaporwave-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 0, 110, 0.5);
+}
+
+/* 🌅 Input Styling */
+.vaporwave-input {
+  background: rgba(10, 14, 39, 0.9);
+  border: 2px solid var(--vapor-secondary);
+  border-radius: 8px;
+  color: var(--vapor-accent);
+  padding: 1rem;
+  font-size: 1rem;
+  font-family: 'Courier New', monospace;
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+.vaporwave-input:focus {
+  outline: none;
+  border-color: var(--vapor-accent);
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+}
+
+.vaporwave-input::placeholder {
+  color: var(--vapor-secondary);
+  opacity: 0.7;
+}
+
+/* 🌅 Gradient Dividers */
+.vaporwave-divider {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--vapor-primary) 20%,
+    var(--vapor-accent) 50%,
+    var(--vapor-secondary) 80%,
+    transparent
+  );
+  margin: 2rem 0;
+  animation: divider-flow 3s ease-in-out infinite;
+}
+
+/* 🌅 Terminal Effect */
+.vaporwave-terminal {
+  background: rgba(3, 7, 18, 0.95);
+  border: 2px solid var(--vapor-green);
+  border-radius: 12px;
+  padding: 1.5rem;
+  font-family: 'Courier New', monospace;
+  color: var(--vapor-green);
+  position: relative;
+  overflow: hidden;
+}
+
+.vaporwave-terminal::before {
+  content: "VAPORWAVE TERMINAL v1.987";
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  font-size: 0.8rem;
+  color: var(--vapor-secondary);
+}
+
+/* 🌅 Clippy Character Styling */
+.vaporwave-clippy {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(45deg, var(--vapor-primary), var(--vapor-secondary));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  z-index: 1000;
+  animation: clippy-bounce 2s ease-in-out infinite;
+  box-shadow: 0 0 30px rgba(255, 0, 110, 0.5);
+}
+
+.vaporwave-clippy::after {
+  content: "📎";
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+}
+
+/* 🌅 Animations */
+@keyframes vaporwave-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes chrome-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes glitch-main {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  60% {
+    transform: translateX(-1px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes glitch-rgb-1 {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  25% {
+    transform: translateX(-5px);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(5px);
+    opacity: 0.8;
+  }
+  75% {
+    transform: translateX(-3px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes glitch-rgb-2 {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  20% {
+    transform: translateX(3px);
+    opacity: 0.8;
+  }
+  40% {
+    transform: translateX(-3px);
+    opacity: 0.7;
+  }
+  60% {
+    transform: translateX(5px);
+    opacity: 0.9;
+  }
+  80% {
+    transform: translateX(-5px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes message-glow-enthusiastic {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 0, 110, 0.6);
+  }
+}
+
+@keyframes divider-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes clippy-bounce {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-10px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(5deg);
+  }
+}
